@@ -36,12 +36,12 @@ SQLite 在首次启动时自动迁移，默认文件为工作目录下的 `skull
 
 | 镜像 | 说明 |
 | --- | --- |
-| `ghcr.io/<owner>/skullking-server` | API 与 SignalR Hub |
-| `ghcr.io/<owner>/skullking-client` | nginx 静态站点 |
+| `registry.hafuhafu.cn:36443/<owner>/skullking-server` | API 与 SignalR Hub |
+| `registry.hafuhafu.cn:36443/<owner>/skullking-client` | nginx 静态站点 |
 
 标签：`latest`（默认分支）、git tag（如 `v1.0.0`）、短 SHA。`<owner>` 为仓库所属 GitHub 用户或组织名（小写）。
 
-首次拉取前需在 GitHub Packages 将两个包设为 Public，或在宿主机配置带 `read:packages` 的凭据。
+镜像仓库是自建的，不能匿名拉取。没有账号时用 `deploy/*.build.yml` 在本机构建。
 
 ### 本机或单机 Compose
 
@@ -52,11 +52,11 @@ docker compose up -d --build
 # 前端 http://localhost:8081 ，后端 http://localhost:8080
 ```
 
-生产环境建议同源反代（同一域名下 `/api`、`/hub` 转发到后端，其余给前端），使用已构建的 GHCR 镜像。Traefik 与本服务同机时：
+生产环境建议同源反代（同一域名下 `/api`、`/hub` 转发到后端，其余给前端），使用已构建的镜像。Traefik 与本服务同机时：
 
 ```bash
 cd deploy
-cp stack.env.example .env   # 填写域名与 IMAGE_OWNER
+cp stack.env.example .env   # 填写域名
 docker compose -f stack.traefik.yml --env-file .env up -d
 ```
 
@@ -66,7 +66,7 @@ Portainer、Traefik 跨主机、现场构建等说明见 [deploy/README.md](depl
 
 | 变量 | 作用对象 | 说明 |
 | --- | --- | --- |
-| `IMAGE_OWNER` | Compose | GHCR 命名空间，须为小写 GitHub 用户名或组织名 |
+| `IMAGE_PREFIX` | Compose | 镜像仓库地址加命名空间，默认 `registry.hafuhafu.cn:36443/hulushilei` |
 | `IMAGE_TAG` | Compose | 镜像标签，默认 `latest` |
 | `SKULLKING_DOMAIN` | Traefik 同机 | 对外域名 |
 | `SKULLKING_API_BASE` | 前端容器 | 后端对外地址。同源反代时留空 |

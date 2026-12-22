@@ -11,9 +11,9 @@
 
 | 场景 | 文件 |
 | --- | --- |
-| Traefik 与本服务同机，拉取 GHCR | [`stack.traefik.yml`](stack.traefik.yml) |
+| Traefik 与本服务同机，拉取镜像 | [`stack.traefik.yml`](stack.traefik.yml) |
 | Traefik 与本服务同机，本机构建 | [`stack.traefik.build.yml`](stack.traefik.build.yml) |
-| Traefik 在其他主机，拉取 GHCR | [`stack.remote-traefik.yml`](stack.remote-traefik.yml) |
+| Traefik 在其他主机，拉取镜像 | [`stack.remote-traefik.yml`](stack.remote-traefik.yml) |
 | Traefik 在其他主机，本机构建 | [`stack.remote-traefik.build.yml`](stack.remote-traefik.build.yml) |
 | 本机验证、不使用反代 | 仓库根目录 [`compose.yaml`](../compose.yaml) |
 
@@ -43,17 +43,19 @@ https://sk.example.com/*       ───→ skullking-client:80
 推送到默认分支或打 `v*` 标签时，[`.github/workflows/docker.yml`](../.github/workflows/docker.yml) 构建并推送：
 
 ```
-ghcr.io/<owner>/skullking-server:<tag>
-ghcr.io/<owner>/skullking-client:<tag>
+registry.hafuhafu.cn:36443/<owner>/skullking-server:<tag>
+registry.hafuhafu.cn:36443/<owner>/skullking-client:<tag>
 ```
 
 `<owner>` 为仓库所有者的小写形式。`latest` 对应默认分支；git tag 会额外生成同名镜像标签。
 
-GitHub Packages 默认私有。公开仓库仍需在包设置中改为 Public，或在部署主机配置 GHCR 凭据（用户名为 GitHub 账号，密码为具有 `read:packages` 的 PAT）。
+仓库是自建的，不能匿名拉取，部署主机要先配置只读账号。推送用仓库 secret `REGISTRY_PASSWORD`。
+
+推送到 `main` 且配置了 secret `PORTAINER_WEBHOOK_URL` 时，镜像推完会自动通知 Portainer 重新部署，并等到线上 `/api/healthz` 返回本次提交号。
 
 升级：拉取新镜像后滚动更新。Portainer 中为 Update stack 并勾选重新拉取镜像。固定版本时将 `IMAGE_TAG` 设为对应 git tag。
 
-无法使用 GHCR 时，改用 `*.build.yml` 在宿主机构建，或：
+没有镜像仓库账号时，改用 `*.build.yml` 在宿主机构建，或：
 
 ```bash
 git clone https://github.com/<owner>/skull-king.git /opt/skull-king
@@ -70,8 +72,8 @@ Portainer 通过 Repository 构建时，若出现 `mkdir /.docker: permission de
 
 | 变量 | 适用 | 说明 |
 | --- | --- | --- |
-| `IMAGE_OWNER` | 拉取 GHCR | GitHub 用户或组织名，必须小写 |
-| `IMAGE_TAG` | 拉取 GHCR | 默认 `latest` |
+| `IMAGE_PREFIX` | 拉取镜像 | 镜像仓库地址加命名空间，默认 `registry.hafuhafu.cn:36443/hulushilei` |
+| `IMAGE_TAG` | 拉取镜像 | 默认 `latest` |
 | `SKULLKING_DOMAIN` | Traefik 同机 | 对外域名，DNS 指向 Traefik 所在主机 |
 | `SKULLKING_API_BASE` | 前端 | 同源留空；分域名时填后端对外 URL |
 | `Cors__AllowedOrigins` | 后端 | 仅分域名时需要 |
@@ -91,7 +93,7 @@ Portainer 通过 Repository 构建时，若出现 `mkdir /.docker: permission de
 
 1. 将域名解析到该主机。
 2. 使用 `stack.traefik.yml`（或 Portainer Web editor / Repository 指向该文件）。
-3. 配置环境变量：至少 `SKULLKING_DOMAIN`、`IMAGE_OWNER`，以及与现网一致的 Traefik 网络、entrypoint、证书解析器。
+3. 配置环境变量：至少 `SKULLKING_DOMAIN`，以及与现网一致的 Traefik 网络、entrypoint、证书解析器。
 4. 部署后访问 `https://<域名>`。
 
 ## Traefik 位于其他主机
@@ -104,7 +106,7 @@ Docker provider 只能通过本机 socket 发现容器，跨主机无法读取 `
                     应用主机 :8080（API/Hub）、:8081（静态站）
 ```
 
-1. 部署 `stack.remote-traefik.yml`，设置 `BIND_ADDR` 为**应用主机内网 IP**，以及 `IMAGE_OWNER`、端口等。不要使用 `0.0.0.0`。若该主机网卡同时暴露公网，应在防火墙中仅允许 Traefik 主机访问这两个端口。
+1. 部署 `stack.remote-traefik.yml`，设置 `BIND_ADDR` 为**应用主机内网 IP**，以及端口等。不要使用 `0.0.0.0`。若该主机网卡同时暴露公网，应在防火墙中仅允许 Traefik 主机访问这两个端口。
 2. 将 [`traefik-dynamic.example.yml`](traefik-dynamic.example.yml) 放到 Traefik 的 file provider 目录，替换域名、上游 IP、端口与 entryPoint。静态配置需启用 file provider，例如：
 
 ```yaml

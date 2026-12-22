@@ -33,6 +33,10 @@ ENV ASPNETCORE_URLS=http://+:8080 \
 # SQLite 文件放在卷里，容器重建不丢对局历史。
 RUN mkdir -p /data && chown -R $APP_UID /data
 
+# 镜像对应的提交，/healthz 原样返回，CI 用它确认新版本已上线。
+ARG SOURCE_REVISION=
+ENV SOURCE_REVISION=$SOURCE_REVISION
+
 USER $APP_UID
 VOLUME /data
 EXPOSE 8080

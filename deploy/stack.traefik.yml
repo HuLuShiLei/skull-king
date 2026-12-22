@@ -1,10 +1,10 @@
-# 镜像由 GitHub Actions 推送到 GHCR。
+# 镜像由 GitHub Actions 推送到自建镜像仓库。
 # 同源：同一域名下 /api、/hub 到后端，其余到前端。
-# 至少设置 SKULLKING_DOMAIN 与 IMAGE_OWNER。
+# 至少设置 SKULLKING_DOMAIN。
 
 services:
   server:
-    image: ghcr.io/${IMAGE_OWNER}/skullking-server:${IMAGE_TAG:-latest}
+    image: ${IMAGE_PREFIX:-registry.hafuhafu.cn:36443/hulushilei}/skullking-server:${IMAGE_TAG:-latest}
     restart: unless-stopped
     environment:
       ASPNETCORE_URLS: http://+:8080
@@ -31,7 +31,7 @@ services:
       - traefik.http.services.skullking-api.loadbalancer.passhostheader=true
 
   web:
-    image: ghcr.io/${IMAGE_OWNER}/skullking-client:${IMAGE_TAG:-latest}
+    image: ${IMAGE_PREFIX:-registry.hafuhafu.cn:36443/hulushilei}/skullking-client:${IMAGE_TAG:-latest}
     restart: unless-stopped
     environment:
       # 同源留空。分域名时填后端对外地址，并为 server 设置 Cors__AllowedOrigins。

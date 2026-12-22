@@ -4,7 +4,7 @@
 
 services:
   server:
-    image: ghcr.io/${IMAGE_OWNER}/skullking-server:${IMAGE_TAG:-latest}
+    image: ${IMAGE_PREFIX:-registry.hafuhafu.cn:36443/hulushilei}/skullking-server:${IMAGE_TAG:-latest}
     restart: unless-stopped
     environment:
       ASPNETCORE_URLS: http://+:8080
@@ -17,7 +17,7 @@ services:
       - "${BIND_ADDR:-127.0.0.1}:${SERVER_PORT:-8080}:8080"
 
   web:
-    image: ghcr.io/${IMAGE_OWNER}/skullking-client:${IMAGE_TAG:-latest}
+    image: ${IMAGE_PREFIX:-registry.hafuhafu.cn:36443/hulushilei}/skullking-client:${IMAGE_TAG:-latest}
     restart: unless-stopped
     environment:
       # 同源留空。由 Traefik 按路径分流。

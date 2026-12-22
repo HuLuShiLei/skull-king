@@ -95,7 +95,9 @@ app.MapHub<GameHub>("/hub/game");
 
 // 两个路径同一个探针：/healthz 给容器内的 HEALTHCHECK 用，
 // /api/healthz 是为了同源部署时反代按 /api 前缀分流后，从外面也探得到。
-var health = () => Results.Ok(new { status = "ok" });
+// revision 是构建镜像时的提交号，CI 部署后靠它判断新版本有没有真的接上；本地运行时为空。
+var revision = Environment.GetEnvironmentVariable("SOURCE_REVISION") ?? "";
+var health = () => Results.Ok(new { status = "ok", revision });
 
 app.MapGet("/healthz", health);
 app.MapGet("/api/healthz", health);

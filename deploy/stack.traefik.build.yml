@@ -1,4 +1,4 @@
-# 与 stack.traefik.yml 等价，镜像在本机构建，不拉取 GHCR。
+# 与 stack.traefik.yml 等价，镜像在本机构建，不从镜像仓库拉取。
 # Portainer：Stacks → Add stack → Repository，Compose path 为本文件。
 # build context 相对本文件所在目录，故为上级仓库根。
 
